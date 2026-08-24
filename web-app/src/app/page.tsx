@@ -13,8 +13,11 @@ export default function Home() {
   
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [lang, setLang] = useState<"bn" | "en">("bn");
+  
+  // ফাইবার স্টাইল মোড স্টেট (buying বা selling)
+  const [isBuyingMode, setIsBuyingMode] = useState(true);
 
-  // ডিকশনারি (বাংলা এবং ইংরেজি টেক্সট আপডেট করা হলো)
+  // ডিকশনারি (বাংলা এবং ইংরেজি টেক্সট)
   const t = {
     bn: {
       brand: "কর্মবাজার",
@@ -40,7 +43,8 @@ export default function Home() {
       noService: "কোনো সার্ভিস পাওয়া যায়নি!",
       priceLabel: "মূল্য",
       // ড্রপডাউন মেনু টেক্সট (বাংলা)
-      switchToBuying: "বায়িং মোডে যান",
+      switchToSelling: "সেলিং মোডে যান (Switch to Selling)",
+      switchToBuying: "বায়িং মোডে যান (Switch to Buying)",
       profile: "প্রফাইল",
       referFriend: "বন্ধুকে রেফার করুন",
       accountSettings: "অ্যাকাউন্ট সেটিংস",
@@ -71,6 +75,7 @@ export default function Home() {
       noService: "No services found!",
       priceLabel: "Price",
       // ড্রপডাউন মেনু টেক্সট (ইংরেজি)
+      switchToSelling: "Switch to Selling",
       switchToBuying: "Switch to Buying",
       profile: "Profile",
       referFriend: "Refer a friend",
@@ -178,7 +183,7 @@ export default function Home() {
           
           {user ? (
             <div className="relative">
-              {/* প্রফাইল ছবি ও নাম সহ বাটন */}
+              {/* প্রফাইল ছবি ও নাম সহ ফাইবার স্টাইল বাটন */}
               <button 
                 onClick={() => setIsProfileOpen(!isProfileOpen)}
                 className="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-full transition-colors border border-gray-200"
@@ -190,20 +195,29 @@ export default function Home() {
                 <span className="text-[10px] text-gray-500">▼</span>
               </button>
 
-              {/* ড্রপডাউন মেনু (ভাষা অনুযায়ী পরিবর্তন হবে) */}
+              {/* ফাইবার স্টাইল ড্রপডাউন মেনু */}
               {isProfileOpen && (
                 <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-gray-200 py-2 z-50 text-gray-800">
+                  {/* ইউজার ইনফো */}
                   <div className="px-4 py-3 border-b border-gray-100">
                     <p className="text-sm font-bold text-gray-900">{user.name}</p>
                     <p className="text-xs text-gray-500 truncate">{user.email || "matin146@gmail.com"}</p>
                   </div>
 
+                  {/* সুইচ বাটন (Switch to Selling / Buying) */}
                   <div className="px-3 py-2 border-b border-gray-100">
-                    <button className="w-full py-2 border border-gray-300 rounded-xl text-xs font-bold text-gray-800 hover:bg-gray-50 transition-colors">
-                      {t[lang].switchToBuying}
+                    <button 
+                      onClick={() => {
+                        setIsBuyingMode(!isBuyingMode);
+                        setIsProfileOpen(false);
+                      }}
+                      className="w-full py-2 border border-gray-300 rounded-xl text-xs font-bold text-gray-800 hover:bg-gray-50 transition-colors"
+                    >
+                      {isBuyingMode ? t[lang].switchToSelling : t[lang].switchToBuying}
                     </button>
                   </div>
 
+                  {/* মেনু অপশনসমূহ (ফাইবার স্টাইল লিঙ্ক) */}
                   <div className="py-1 text-sm">
                     <Link 
                       href="/dashboard" 
@@ -213,21 +227,21 @@ export default function Home() {
                       {t[lang].profile}
                     </Link>
                     <Link 
-                      href="#" 
+                      href="/referral" 
                       onClick={() => setIsProfileOpen(false)}
                       className="block px-4 py-2 hover:bg-gray-100 text-xs font-medium text-gray-700"
                     >
                       {t[lang].referFriend}
                     </Link>
                     <Link 
-                      href="#" 
+                      href="/settings" 
                       onClick={() => setIsProfileOpen(false)}
                       className="block px-4 py-2 hover:bg-gray-100 text-xs font-medium text-gray-700"
                     >
                       {t[lang].accountSettings}
                     </Link>
                     <Link 
-                      href="#" 
+                      href="/billing" 
                       onClick={() => setIsProfileOpen(false)}
                       className="block px-4 py-2 hover:bg-gray-100 text-xs font-medium text-gray-700"
                     >
@@ -235,12 +249,17 @@ export default function Home() {
                     </Link>
                   </div>
 
+                  {/* ভাষা পরিবর্তন অপশন */}
                   <div className="border-t border-gray-100 py-1 text-xs">
-                    <div onClick={() => setLang(lang === "bn" ? "en" : "bn")} className="px-4 py-2 hover:bg-gray-100 flex items-center justify-between text-gray-700 cursor-pointer">
+                    <div 
+                      onClick={() => setLang(lang === "bn" ? "en" : "bn")} 
+                      className="px-4 py-2 hover:bg-gray-100 flex items-center justify-between text-gray-700 cursor-pointer"
+                    >
                       <span>🌐 {lang === "bn" ? "বাংলা" : "English"}</span>
                     </div>
                   </div>
 
+                  {/* সাইন আউট / লগআউট */}
                   <div className="border-t border-gray-100 pt-1">
                     <button 
                       onClick={() => {
