@@ -11,6 +11,9 @@ export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState("সবগুলো");
   const [user, setUser] = useState<any>(null);
   
+  // ফাইবার স্টাইল ড্রপডাউন মেনুর জন্য নতুন স্টেট
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  
   // ভাষা স্টেট (bn = বাংলা, en = ইংরেজি)
   const [lang, setLang] = useState<"bn" | "en">("bn");
 
@@ -29,7 +32,7 @@ export default function Home() {
       heroSubtitle: "আপনার স্বপ্নের প্রজেক্টের জন্য সঠিক ফ্রিল্যান্সার খুঁজুন",
       all: "সবগুলো",
       graphic: "গ্রাফিক ডিজাইন",
-      web: "ওয়েব ডেভেলপমেন্ট",
+      web: "ওয়েব ডেভেলপমেন্ট",
       mobile: "মোবাইল অ্যাপ",
       content: "কন্টেন্ট রাইটিং",
       marketing: "ডিজিটাল মার্কেটিং",
@@ -37,7 +40,7 @@ export default function Home() {
       categoryServices: "সংক্রান্ত সার্ভিস",
       total: "মোট:",
       items: "টি",
-      noService: "কোনো সার্ভিস পাওয়া যায়নি!",
+      noService: "কোনো সার্ভিস পাওয়া যায়নি!",
       priceLabel: "মূল্য",
     },
     en: {
@@ -77,8 +80,8 @@ export default function Home() {
 
   const dummyGigs = [
     { id: "1", title: lang === "bn" ? "প্রফেশনাল লোগো এবং ব্র্যান্ডিং ডিজাইন" : "Professional Logo & Branding Design", price: lang === "bn" ? "৳ ১,৫০০" : "৳ 1,500", seller: "রাকিব হাসান", rating: "4.9", bg: "#ffe0ef", icon: "🎨", category: t[lang].graphic },
-    { id: "2", title: lang === "bn" ? "রেসপনসিভ নেক্সট জেএস ওয়েবসাইট তৈরি" : "Responsive Next.js Website Development", price: lang === "bn" ? "৳ ৮,০০০" : "৳ 8,000", seller: "আরিফ আহমেদ", rating: "5.0", bg: "#dde8ff", icon: "💻", category: t[lang].web },
-    { id: "3", title: lang === "bn" ? "এসইও ফ্রেন্ডলি কন্টেন্ট ও আর্টিকেল রাইটিং" : "SEO Friendly Content & Article Writing", price: lang === "bn" ? "৳ ১,০০০" : "৳ 1,000", seller: "সাদিয়া আক্তার", rating: "4.8", bg: "#d6f5e3", icon: "📝", category: t[lang].content },
+    { id: "2", title: lang === "bn" ? "রেসপনসিভ নেক্সট জেএস ওয়েবসাইট তৈরি" : "Responsive Next.js Website Development", price: lang === "bn" ? "৳ ৮,০০০" : "৳ 8,000", seller: "আরিফ আহমেদ", rating: "5.0", bg: "#dde8ff", icon: "💻", category: t[lang].web },
+    { id: "3", title: lang === "bn" ? "এসইও ফ্রেন্ডলি কন্টেন্ট ও আর্টিকেল রাইটিং" : "SEO Friendly Content & Article Writing", price: lang === "bn" ? "৳ ১,০০০" : "৳ 1,000", seller: "সাদিয়া আক্তার", rating: "4.8", bg: "#d6f5e3", icon: "📝", category: t[lang].content },
     { id: "4", title: lang === "bn" ? "ফেসবুক ও ইনস্টাগ্রাম ডিজিটাল মার্কেটিং" : "Facebook & Instagram Digital Marketing", price: lang === "bn" ? "৳ ২,৫০০" : "৳ 2,500", seller: "তানভীর হোসেন", rating: "4.7", bg: "#fff0cc", icon: "🚀", category: t[lang].marketing },
   ];
 
@@ -163,19 +166,91 @@ export default function Home() {
           </Link>
           
           {user ? (
-            <div className="flex items-center gap-2">
-              <Link 
-                href="/dashboard"
-                className="text-xs font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-md transition-colors flex items-center gap-1"
-              >
-                👤 {user.name}
-              </Link>
+            <div className="relative">
+              {/* প্রফাইল ছবি ও নাম সহ ফাইবার স্টাইল বাটন */}
               <button 
-                onClick={handleLogout}
-                className="text-xs font-semibold text-red-600 hover:underline px-1"
+                onClick={() => setIsProfileOpen(!isProfileOpen)}
+                className="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-full transition-colors border border-gray-200"
               >
-                {t[lang].logout}
+                <div className="w-7 h-7 rounded-full bg-[#00875a] text-white text-xs font-bold flex items-center justify-center">
+                  {user.name ? user.name[0].toUpperCase() : "M"}
+                </div>
+                <span className="text-xs font-bold text-gray-800">{user.name}</span>
+                <span className="text-[10px] text-gray-500">▼</span>
               </button>
+
+              {/* ফাইবার স্টাইল ড্রপডাউন মেনু */}
+              {isProfileOpen && (
+                <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-gray-200 py-2 z-50 text-gray-800">
+                  {/* ইউজার ইনফো */}
+                  <div className="px-4 py-3 border-b border-gray-100">
+                    <p className="text-sm font-bold text-gray-900">{user.name}</p>
+                    <p className="text-xs text-gray-500 truncate">{user.email || "matin146@gmail.com"}</p>
+                  </div>
+
+                  {/* সুইচ বাটন */}
+                  <div className="px-3 py-2 border-b border-gray-100">
+                    <button className="w-full py-2 border border-gray-300 rounded-xl text-xs font-bold text-gray-800 hover:bg-gray-50 transition-colors">
+                      Switch to Buying
+                    </button>
+                  </div>
+
+                  {/* মেনু অপশনসমূহ */}
+                  <div className="py-1 text-sm">
+                    <Link 
+                      href="/dashboard" 
+                      onClick={() => setIsProfileOpen(false)}
+                      className="block px-4 py-2 hover:bg-gray-100 text-xs font-medium text-gray-700"
+                    >
+                      Profile
+                    </Link>
+                    <Link 
+                      href="#" 
+                      onClick={() => setIsProfileOpen(false)}
+                      className="block px-4 py-2 hover:bg-gray-100 text-xs font-medium text-gray-700"
+                    >
+                      Refer a friend
+                    </Link>
+                    <Link 
+                      href="#" 
+                      onClick={() => setIsProfileOpen(false)}
+                      className="block px-4 py-2 hover:bg-gray-100 text-xs font-medium text-gray-700"
+                    >
+                      Account settings
+                    </Link>
+                    <Link 
+                      href="#" 
+                      onClick={() => setIsProfileOpen(false)}
+                      className="block px-4 py-2 hover:bg-gray-100 text-xs font-medium text-gray-700"
+                    >
+                      Billing and payments
+                    </Link>
+                  </div>
+
+                  {/* ভাষা ও কারেন্সি */}
+                  <div className="border-t border-gray-100 py-1 text-xs">
+                    <div className="px-4 py-2 hover:bg-gray-100 flex items-center justify-between text-gray-700 cursor-pointer">
+                      <span>🌐 English</span>
+                    </div>
+                    <div className="px-4 py-2 hover:bg-gray-100 flex items-center justify-between text-gray-700 cursor-pointer">
+                      <span>💵 USD</span>
+                    </div>
+                  </div>
+
+                  {/* সাইন আউট / লগআউট */}
+                  <div className="border-t border-gray-100 pt-1">
+                    <button 
+                      onClick={() => {
+                        setIsProfileOpen(false);
+                        handleLogout();
+                      }}
+                      className="w-full text-left px-4 py-2.5 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors flex items-center gap-2"
+                    >
+                      <span>🚪</span> Sign out
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <>
