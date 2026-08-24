@@ -1,0 +1,40 @@
+type User @table {
+  email: String!
+  fullName: String!
+  userType: String!
+  phoneNumber: String
+  location: String
+  profileSummary: String
+}
+
+type Job @table {
+  title: String!
+  description: String!
+  location: String!
+  category: String!
+  salaryRange: String!
+  postedDate: Timestamp!
+  deadline: Timestamp
+  requirements: String
+  employer: User!
+}
+
+type Application @table {
+  status: String!
+  seeker: User!
+  job: Job!
+}
+
+type Skill @table {
+  name: String!
+}
+
+type UserSkill @table(key: ["user", "skill"]) {
+  user: User!
+  skill: Skill!
+}
+
+type Bookmark @table {
+  seeker: User!
+  job: Job!
+}

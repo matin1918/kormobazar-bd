@@ -1,0 +1,26 @@
+mutation CreateSeedData @transaction {
+  user_insertMany(data: [
+    { id: "00000000-0000-0000-0000-000000000001", email: "alice@example.com", fullName: "Alice Seeker", userType: "seeker" },
+    { id: "00000000-0000-0000-0000-000000000002", email: "bob@employer.com", fullName: "Bob Employer", userType: "employer" },
+    { id: "00000000-0000-0000-0000-000000000003", email: "charlie@employer.com", fullName: "Charlie Corp", userType: "employer" }
+  ])
+  skill_insertMany(data: [
+    { id: "00000000-0000-0000-0000-000000000010", name: "TypeScript" },
+    { id: "00000000-0000-0000-0000-000000000011", name: "GraphQL" },
+    { id: "00000000-0000-0000-0000-000000000012", name: "Firebase" }
+  ])
+  userSkill_insertMany(data: [
+    { userId: "00000000-0000-0000-0000-000000000001", skillId: "00000000-0000-0000-0000-000000000010" },
+    { userId: "00000000-0000-0000-0000-000000000001", skillId: "00000000-0000-0000-0000-000000000011" }
+  ])
+  job_insertMany(data: [
+    { id: "00000000-0000-0000-0000-000000000020", title: "Frontend Dev", description: "Build stuff", location: "Remote", category: "Tech", salaryRange: "100k-120k", postedDate: "2023-10-01T00:00:00Z", employerId: "00000000-0000-0000-0000-000000000002" },
+    { id: "00000000-0000-0000-0000-000000000021", title: "Backend Dev", description: "Scale stuff", location: "Remote", category: "Tech", salaryRange: "110k-130k", postedDate: "2023-10-05T00:00:00Z", employerId: "00000000-0000-0000-0000-000000000003" }
+  ])
+  application_insertMany(data: [
+    { id: "00000000-0000-0000-0000-000000000030", status: "pending", seekerId: "00000000-0000-0000-0000-000000000001", jobId: "00000000-0000-0000-0000-000000000020" }
+  ])
+  bookmark_insertMany(data: [
+    { id: "00000000-0000-0000-0000-000000000040", seekerId: "00000000-0000-0000-0000-000000000001", jobId: "00000000-0000-0000-0000-000000000021" }
+  ])
+}

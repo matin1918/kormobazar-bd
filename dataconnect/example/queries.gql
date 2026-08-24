@@ -1,0 +1,137 @@
+mutation InsertUserData($email: String!, $fullName: String!, $userType: String!) @auth(level: USER) {
+  user_insert(data: { id_expr: "auth.uid", email: $email, fullName: $fullName, userType: $userType })
+}
+
+mutation UpdateUser($fullName: String) @auth(level: USER) {
+  user_update(key: { id_expr: "auth.uid" }, data: { fullName: $fullName })
+}
+
+mutation DeleteUser @auth(level: USER) {
+  user_delete(key: { id_expr: "auth.uid" })
+}
+
+query GetCurrentUser @auth(level: USER) {
+  user(key: { id_expr: "auth.uid" }) {
+    email
+    fullName
+  }
+}
+
+query ListAllUsers @auth(level: PUBLIC, insecureReason: "Listing users is necessary for public platform transparency.") {
+  users {
+    fullName
+    userType
+  }
+}
+
+mutation CreateJob($title: String!, $description: String!, $location: String!, $category: String!, $salaryRange: String!, $postedDate: Timestamp!) @auth(level: USER) {
+  job_insert(data: {
+    title: $title,
+    description: $description,
+    location: $location,
+    category: $category,
+    salaryRange: $salaryRange,
+    postedDate: $postedDate,
+    employer: { id_expr: "auth.uid" }
+  })
+}
+
+mutation UpdateJob($id: UUID!, $title: String) @auth(level: USER) {
+  job_update(key: { id: $id }, data: { title: $title })
+}
+
+mutation DeleteJob($id: UUID!) @auth(level: USER) {
+  job_delete(key: { id: $id })
+}
+
+query GetJob($id: UUID!) @auth(level: PUBLIC, insecureReason: "Job listings are public.") {
+  job(id: $id) {
+    title
+    description
+  }
+}
+
+query ListJobs @auth(level: PUBLIC, insecureReason: "Job listings are public.") {
+  jobs {
+    title
+    location
+  }
+}
+
+mutation CreateApplication($jobId: UUID!, $status: String!) @auth(level: USER) {
+  application_insert(data: {
+    status: $status,
+    job: { id: $jobId },
+    seeker: { id_expr: "auth.uid" }
+  })
+}
+
+mutation UpdateApplicationStatus($id: UUID!, $status: String!) @auth(level: USER) {
+  application_update(key: { id: $id }, data: { status: $status })
+}
+
+mutation DeleteApplication($id: UUID!) @auth(level: USER) {
+  application_delete(key: { id: $id })
+}
+
+query GetApplication($id: UUID!) @auth(level: USER) {
+  application(id: $id) {
+    status
+    job { title }
+  }
+}
+
+query ListMyApplications @auth(level: USER) {
+  applications(where: { seekerId: { eq_expr: "auth.uid" } }) {
+    status
+    job { title }
+  }
+}
+
+mutation CreateSkill($name: String!) @auth(level: USER) {
+  skill_insert(data: { name: $name })
+}
+
+mutation DeleteSkill($id: UUID!) @auth(level: USER) {
+  skill_delete(key: { id: $id })
+}
+
+query GetSkill($id: UUID!) @auth(level: PUBLIC, insecureReason: "Skill definitions are public.") {
+  skill(id: $id) {
+    name
+  }
+}
+
+query ListSkills @auth(level: PUBLIC, insecureReason: "Skills are public.") {
+  skills {
+    name
+  }
+}
+
+mutation AddUserSkill($skillId: UUID!) @auth(level: USER) {
+  userSkill_insert(data: { userId_expr: "auth.uid", skillId: $skillId })
+}
+
+mutation RemoveUserSkill($skillId: UUID!) @auth(level: USER) {
+  userSkill_delete(key: { userId_expr: "auth.uid", skillId: $skillId })
+}
+
+query ListMySkills @auth(level: USER) {
+  userSkills(where: { userId: { eq_expr: "auth.uid" } }) {
+    skill { name }
+  }
+}
+
+mutation CreateBookmark($jobId: UUID!) @auth(level: USER) {
+  bookmark_insert(data: { jobId: $jobId, seekerId_expr: "auth.uid" })
+}
+
+mutation DeleteBookmark($id: UUID!) @auth(level: USER) {
+  bookmark_delete(key: { id: $id })
+}
+
+query ListMyBookmarks @auth(level: USER) {
+  bookmarks(where: { seekerId: { eq_expr: "auth.uid" } }) {
+    job { title }
+  }
+}
