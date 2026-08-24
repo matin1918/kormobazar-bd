@@ -25,7 +25,7 @@ export default function GigDetailPage() {
   const [currentUser, setCurrentUser] = useState<any>(null);
 
   const dummyGigs: Record<string, any> = {
-    "1": { title: "প্রফেশনাল লোগো এবং ব্র্যান্ডিং ডিজাইন", price: "৳ ১,৫০০", seller: "রাকিব হাসান", rating: "4.9", bg: "#ffe0ef", icon: "🎨", category: "গ্রাফিক ডিজাইন", description: "আমি আপনার ব্র্যান্ডের জন্য আকর্ষণীয় এবং প্রফেশনাল ভেক্টর লোগো ও সম্পূর্ণ ব্র্যান্ড গাইডলাইন তৈরি করে দেব।" },
+    "1": { title: "প্রফেশনাল লোগো এবং ব্র্যান্ডিং ডিজাইন", price: "৳ ১,১৫০০", seller: "রাকিব হাসান", rating: "4.9", bg: "#ffe0ef", icon: "🎨", category: "গ্রাফিক ডিজাইন", description: "আমি আপনার ব্র্যান্ডের জন্য আকর্ষণীয় এবং প্রফেশনাল ভেক্টর লোগো ও সম্পূর্ণ ব্র্যান্ড গাইডলাইন তৈরি করে দেব।" },
     "2": { title: "রেসপনসিভ নেক্সট জেএস ওয়েবসাইট তৈরি", price: "৳ ৮,০০০", seller: "আরিফ আহমেদ", rating: "5.0", bg: "#dde8ff", icon: "💻", category: "ওয়েব ডেভেলপমেন্ট", description: "Next.js এবং Tailwind CSS ব্যবহার করে সুপার ফাস্ট, এসইও-বান্ধব ও পুরোপুরি রেসপনসিভ ওয়েবসাইট ডেভেলপমেন্ট।" },
     "3": { title: "এসইও ফ্রেন্ডলি কন্টেন্ট ও আর্টিকেল রাইটিং", price: "৳ ১,০০০", seller: "সাদিয়া আক্তার", rating: "4.8", bg: "#d6f5e3", icon: "📝", category: "কন্টেন্ট রাইটিং", description: "গুগল র‍্যাংকিং উপযোগী মৌলিক, ১০০% প্যালজিয়ারিজম মুক্ত এবং আকর্ষণীয় কন্টেন্ট রাইটিং সার্ভিস।" },
     "4": { title: "ফেসবুক ও ইনস্টাগ্রাম ডিজিটাল মার্কেটিং", price: "৳ ২,৫০০", seller: "তানভীর হোসেন", rating: "4.7", bg: "#fff0cc", icon: "🚀", category: "ডিজিটাল মার্কেটিং", description: "টার্গেটেড অডিয়েন্স সেটআপ, ফেসবুক এডস ক্যাম্পেইন পরিচালনা এবং সেলস দ্বিগুণ করার মার্কেটিং স্ট্র্যাটেজি।" },
@@ -38,18 +38,41 @@ export default function GigDetailPage() {
     }
 
     const fetchGig = async () => {
-      // ১. প্রথমে চেক করি ডামি জবের মধ্যে আছে কিনা
+      // ১. প্রথমে চেক করি ডামি জবের মধ্যে আছে কিনা (যেমন: "1", "2", "3", "4")
       if (dummyGigs[gigId]) {
         setGig(dummyGigs[gigId]);
         setLoading(false);
         return;
       }
 
-      // ২. এবার চেক করি লোকাল স্টোরেজে (আপনার তৈরি করা নতুন জবগুলোর জন্য)
+      // ২. এবার চেক করি এটি লোকাল স্টোরেজের কোনো জব কি না (যেমন: "local-0", "local-1")
       try {
         const localJobs = JSON.parse(localStorage.getItem("local_jobs") || "[]");
-        const foundLocalJob = localJobs.find((j: any) => j.id === gigId);
+        
+        // যদি আইডিটি "local-index" ফরম্যাটের হয়
+        if (gigId && gigId.startsWith("local-")) {
+          const indexStr = gigId.replace("local-", "");
+          const index = parseInt(indexStr, 10);
+          
+          if (!isNaN(index) && localJobs[index]) {
+            const foundJob = localJobs[index];
+            setGig({
+              title: foundJob.title,
+              price: foundJob.budget ? `৳ ${foundJob.budget}` : "৳ ৫০-১০০",
+              seller: foundJob.postedBy || "ক্লায়েন্ট",
+              rating: "5.0",
+              bg: "#e6f7f2",
+              icon: "💼",
+              category: foundJob.category || "অন্যান্য",
+              description: foundJob.description || "কোনো বিস্তারিত বিবরণ দেওয়া হয়নি।",
+            });
+            setLoading(false);
+            return;
+          }
+        }
 
+        // যদি সরাসরি পুরো অবজেক্ট আইডি বা অন্য কোনো লোকাল কি হয়ে থাকে
+        const foundLocalJob = localJobs.find((j: any) => j.id === gigId);
         if (foundLocalJob) {
           setGig({
             title: foundLocalJob.title,
@@ -68,7 +91,7 @@ export default function GigDetailPage() {
         console.error("Local storage read error:", err);
       }
 
-      // ৩. সবশেষে ফায়ারবেস বা অনলাইন ডাটাবেস চেক করার চেষ্টা
+      // ৩. সবশেষে ফায়ারবেস বা ডিফল্ট ফলব্যাক
       try {
         const win = window as any;
         if (win._db && win._fns) {
@@ -171,9 +194,9 @@ export default function GigDetailPage() {
 
     const newOrder = {
       gigId,
-      gigTitle: gig.title,
-      price: gig.price,
-      seller: gig.seller,
+      gigTitle: gig?.title,
+      price: gig?.price,
+      seller: gig?.seller,
       customerName: orderData.name,
       customerPhone: orderData.phone,
       paymentMethod,
@@ -204,7 +227,7 @@ export default function GigDetailPage() {
     }
   };
 
-  if (loading) {
+  if (loading || !gig) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="w-8 h-8 border-4 border-gray-200 border-t-[#00875a] rounded-full animate-spin"></div>
@@ -244,7 +267,7 @@ export default function GigDetailPage() {
             <div className="flex items-center justify-between border-y border-gray-100 py-4 mb-6">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-[#00875a] text-white font-bold flex items-center justify-center">
-                  {gig.seller[0]}
+                  {gig.seller ? gig.seller[0] : "C"}
                 </div>
                 <div>
                   <div className="text-xs text-gray-400">বিক্রেতা</div>
@@ -372,7 +395,6 @@ export default function GigDetailPage() {
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-2">পেমেন্ট মাধ্যম বেছে নিন</label>
                 <div className="grid grid-cols-2 gap-3">
-                  {/* বিকাশ */}
                   <button
                     type="button"
                     onClick={() => setPaymentMethod("bkash")}
@@ -395,7 +417,6 @@ export default function GigDetailPage() {
                     </div>
                   </button>
                   
-                  {/* নগদ */}
                   <button
                     type="button"
                     onClick={() => setPaymentMethod("nagad")}
@@ -418,7 +439,6 @@ export default function GigDetailPage() {
                     </div>
                   </button>
                   
-                  {/* ব্যাংক ট্রান্সফার */}
                   <button
                     type="button"
                     onClick={() => setPaymentMethod("bank")}
@@ -437,7 +457,6 @@ export default function GigDetailPage() {
                     </div>
                   </button>
 
-                  {/* ক্যাশ অন ডেলিভারি */}
                   <button
                     type="button"
                     onClick={() => setPaymentMethod("cod")}
