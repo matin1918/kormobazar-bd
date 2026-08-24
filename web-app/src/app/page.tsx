@@ -20,7 +20,7 @@ export default function Home() {
       brand: "কর্মবাজার",
       searchPlaceholder: "সার্ভিস খুঁজুন...",
       searchBtn: "খুঁজুন",
-      postJob: "+ জব পোস্ট করুন",
+      postJob: "= জব পোস্ট করুন",
       login: "লগইন",
       register: "রেজিস্টার",
       logout: "লগআউট",
