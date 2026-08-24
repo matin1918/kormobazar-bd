@@ -25,10 +25,10 @@ export default function GigDetailPage() {
   const [currentUser, setCurrentUser] = useState<any>(null);
 
   const dummyGigs: Record<string, any> = {
-    "1": { title: "প্রফেশনাল লোগো এবং ব্র্যান্ডিং ডিজাইন", price: "৳ ১,৫০০", seller: "রাকিব হাসান", rating: "4.9", bg: "#ffe0ef", icon: "🎨", category: "গ্রাফিক ডিজাইন", description: "আমি আপনার ব্র্যান্ডের জন্য আকর্ষণীয় এবং প্রফেশনাল ভেক্টর লোগো ও সম্পূর্ণ ব্র্যান্ড গাইডলাইন তৈরি করে দেব।" },
-    "2": { title: "রেসপনসিভ নেক্সট জেএস ওয়েবসাইট তৈরি", price: "৳ ৮,০০০", seller: "আরিফ আহমেদ", rating: "5.0", bg: "#dde8ff", icon: "💻", category: "ওয়েব ডেভেলপমেন্ট", description: "Next.js এবং Tailwind CSS ব্যবহার করে সুপার ফাস্ট, এসইও-বান্ধব ও পুরোপুরি রেসপনসিভ ওয়েবসাইট ডেভেলপমেন্ট।" },
-    "3": { title: "এসইও ফ্রেন্ডলি কন্টেন্ট ও আর্টিকেল রাইটিং", price: "৳ ১,০০০", seller: "সাদিয়া আক্তার", rating: "4.8", bg: "#d6f5e3", icon: "📝", category: "কন্টেন্ট রাইটিং", description: "গুগল র‍্যাংকিং উপযোগী মৌলিক, ১০০% প্যালজিয়ারিজম মুক্ত এবং আকর্ষণীয় কন্টেন্ট রাইটিং সার্ভিস।" },
-    "4": { title: "ফেসবুক ও ইনস্টাগ্রাম ডিজিটাল মার্কেটিং", price: "৳ ২,৫০০", seller: "তানভীর হোসেন", rating: "4.7", bg: "#fff0cc", icon: "🚀", category: "ডিজিটাল মার্কেটিং", description: "টার্গেটেড অডিয়েন্স সেটআপ, ফেসবুক এডস ক্যাম্পেইন পরিচালনা এবং সেলস দ্বিগুণ করার মার্কেটিং স্ট্র্যাটেজি।" },
+    "1": { title: "প্রফেশনাল লোগো এবং ব্র্যান্ডিং ডিজাইন", price: "৳ ১,৫০০", seller: "রাকিব হাসান", rating: "4.9", bg: "#ffe0ef", icon: "🎨", category: "গ্রাফিক ডিজাইন", description: "আমি আপনার ব্র্যান্ডের জন্য আকর্ষণীয় এবং প্রফেশনাল ভেক্টর লোগো ও সম্পূর্ণ ব্র্যান্ড গাইডলাইন তৈরি করে দেব।" },
+    "2": { title: "রেসপনসিভ নেক্সট জেএস ওয়েবসাইট তৈরি", price: "৳ ৮,০০০", seller: "আরিফ আহমেদ", rating: "5.0", bg: "#dde8ff", icon: "💻", category: "ওয়েব ডেভেলপমেন্ট", description: "Next.js এবং Tailwind CSS ব্যবহার করে সুপার ফাস্ট, এসইও-বান্ধব ও পুরোপুরি রেসপনসিভ ওয়েবসাইট ডেভেলপমেন্ট।" },
+    "3": { title: "এসইও ফ্রেন্ডলি কন্টেন্ট ও আর্টিকেল রাইটিং", price: "৳ ১,০০০", seller: "সাদিয়া আক্তার", rating: "4.8", bg: "#d6f5e3", icon: "📝", category: "কন্টেন্ট রাইটিং", description: "গুগল র‍্যাংকিং উপযোগী মৌলিক, ১০০% প্যালজিয়ারিজম মুক্ত এবং আকর্ষণীয় কন্টেন্ট রাইটিং সার্ভিস।" },
+    "4": { title: "ফেসবুক ও ইনস্টাগ্রাম ডিজিটাল মার্কেটিং", price: "৳ ২,৫০০", seller: "তানভীর হোসেন", rating: "4.7", bg: "#fff0cc", icon: "🚀", category: "ডিজিটাল মার্কেটিং", description: "টার্গেটেড অডিয়েন্স সেটআপ, ফেসবুক এডস ক্যাম্পেইন পরিচালনা এবং সেলস দ্বিগুণ করার মার্কেটিং স্ট্র্যাটেজি।" },
   };
 
   useEffect(() => {
@@ -38,12 +38,37 @@ export default function GigDetailPage() {
     }
 
     const fetchGig = async () => {
+      // ১. প্রথমে চেক করি ডামি জবের মধ্যে আছে কিনা
       if (dummyGigs[gigId]) {
         setGig(dummyGigs[gigId]);
         setLoading(false);
         return;
       }
 
+      // ২. এবার চেক করি লোকাল স্টোরেজে (আপনার তৈরি করা নতুন জবগুলোর জন্য)
+      try {
+        const localJobs = JSON.parse(localStorage.getItem("local_jobs") || "[]");
+        const foundLocalJob = localJobs.find((j: any) => j.id === gigId);
+
+        if (foundLocalJob) {
+          setGig({
+            title: foundLocalJob.title,
+            price: foundLocalJob.budget ? `৳ ${foundLocalJob.budget}` : "৳ ৫০-১০০",
+            seller: foundLocalJob.postedBy || "ক্লায়েন্ট",
+            rating: "5.0",
+            bg: "#e6f7f2",
+            icon: "💼",
+            category: foundLocalJob.category || "অন্যান্য",
+            description: foundLocalJob.description || "কোনো বিস্তারিত বিবরণ দেওয়া হয়নি।",
+          });
+          setLoading(false);
+          return;
+        }
+      } catch (err) {
+        console.error("Local storage read error:", err);
+      }
+
+      // ৩. সবশেষে ফায়ারবেস বা অনলাইন ডাটাবেস চেক করার চেষ্টা
       try {
         const win = window as any;
         if (win._db && win._fns) {
@@ -61,7 +86,7 @@ export default function GigDetailPage() {
               bg: "#e6f7f2",
               icon: "💼",
               category: data.category || "অন্যান্য",
-              description: data.description || "কোনো বিস্তারিত বিবরণ দেওয়া হয়নি।",
+              description: data.description || "কোনো বিস্তারিত বিবরণ দেওয়া হয়নি।",
             });
           } else {
             setGig(dummyGigs["1"]);
@@ -170,7 +195,7 @@ export default function GigDetailPage() {
 
       setOrderLoading(false);
       setIsModalOpen(false);
-      alert(`ধন্যবাদ ${orderData.name}! আপনার অর্ডার ও পেমেন্ট সফলভাবে জমা হয়েছে।`);
+      alert(`ধন্যবাদ ${orderData.name}! আপনার অর্ডার ও পেমেন্ট সফলভাবে জমা হয়েছে।`);
       setOrderData({ name: "", phone: "", notes: "" });
       setTrxId("");
     } catch (error) {
@@ -393,7 +418,6 @@ export default function GigDetailPage() {
                     </div>
                   </button>
                   
-
                   {/* ব্যাংক ট্রান্সফার */}
                   <button
                     type="button"
