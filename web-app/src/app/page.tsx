@@ -11,13 +11,10 @@ export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState("সবগুলো");
   const [user, setUser] = useState<any>(null);
   
-  // ফাইবার স্টাইল ড্রপডাউন মেনুর জন্য নতুন স্টেট
   const [isProfileOpen, setIsProfileOpen] = useState(false);
-  
-  // ভাষা স্টেট (bn = বাংলা, en = ইংরেজি)
   const [lang, setLang] = useState<"bn" | "en">("bn");
 
-  // ডিকশনারি (বাংলা এবং ইংরেজি টেক্সট)
+  // ডিকশনারি (বাংলা এবং ইংরেজি টেক্সট আপডেট করা হলো)
   const t = {
     bn: {
       brand: "কর্মবাজার",
@@ -42,6 +39,13 @@ export default function Home() {
       items: "টি",
       noService: "কোনো সার্ভিস পাওয়া যায়নি!",
       priceLabel: "মূল্য",
+      // ড্রপডাউন মেনু টেক্সট (বাংলা)
+      switchToBuying: "বায়িং মোডে যান",
+      profile: "প্রফাইল",
+      referFriend: "বন্ধুকে রেফার করুন",
+      accountSettings: "অ্যাকাউন্ট সেটিংস",
+      billingPayments: "বিলিং ও পেমেন্ট",
+      signOut: "সাইন আউট",
     },
     en: {
       brand: "Kormobazar",
@@ -66,6 +70,13 @@ export default function Home() {
       items: "",
       noService: "No services found!",
       priceLabel: "Price",
+      // ড্রপডাউন মেনু টেক্সট (ইংরেজি)
+      switchToBuying: "Switch to Buying",
+      profile: "Profile",
+      referFriend: "Refer a friend",
+      accountSettings: "Account settings",
+      billingPayments: "Billing and payments",
+      signOut: "Sign out",
     },
   };
 
@@ -167,7 +178,7 @@ export default function Home() {
           
           {user ? (
             <div className="relative">
-              {/* প্রফাইল ছবি ও নাম সহ ফাইবার স্টাইল বাটন */}
+              {/* প্রফাইল ছবি ও নাম সহ বাটন */}
               <button 
                 onClick={() => setIsProfileOpen(!isProfileOpen)}
                 className="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-full transition-colors border border-gray-200"
@@ -179,65 +190,57 @@ export default function Home() {
                 <span className="text-[10px] text-gray-500">▼</span>
               </button>
 
-              {/* ফাইবার স্টাইল ড্রপডাউন মেনু */}
+              {/* ড্রপডাউন মেনু (ভাষা অনুযায়ী পরিবর্তন হবে) */}
               {isProfileOpen && (
                 <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-gray-200 py-2 z-50 text-gray-800">
-                  {/* ইউজার ইনফো */}
                   <div className="px-4 py-3 border-b border-gray-100">
                     <p className="text-sm font-bold text-gray-900">{user.name}</p>
                     <p className="text-xs text-gray-500 truncate">{user.email || "matin146@gmail.com"}</p>
                   </div>
 
-                  {/* সুইচ বাটন */}
                   <div className="px-3 py-2 border-b border-gray-100">
                     <button className="w-full py-2 border border-gray-300 rounded-xl text-xs font-bold text-gray-800 hover:bg-gray-50 transition-colors">
-                      Switch to Buying
+                      {t[lang].switchToBuying}
                     </button>
                   </div>
 
-                  {/* মেনু অপশনসমূহ */}
                   <div className="py-1 text-sm">
                     <Link 
                       href="/dashboard" 
                       onClick={() => setIsProfileOpen(false)}
                       className="block px-4 py-2 hover:bg-gray-100 text-xs font-medium text-gray-700"
                     >
-                      Profile
+                      {t[lang].profile}
                     </Link>
                     <Link 
                       href="#" 
                       onClick={() => setIsProfileOpen(false)}
                       className="block px-4 py-2 hover:bg-gray-100 text-xs font-medium text-gray-700"
                     >
-                      Refer a friend
+                      {t[lang].referFriend}
                     </Link>
                     <Link 
                       href="#" 
                       onClick={() => setIsProfileOpen(false)}
                       className="block px-4 py-2 hover:bg-gray-100 text-xs font-medium text-gray-700"
                     >
-                      Account settings
+                      {t[lang].accountSettings}
                     </Link>
                     <Link 
                       href="#" 
                       onClick={() => setIsProfileOpen(false)}
                       className="block px-4 py-2 hover:bg-gray-100 text-xs font-medium text-gray-700"
                     >
-                      Billing and payments
+                      {t[lang].billingPayments}
                     </Link>
                   </div>
 
-                  {/* ভাষা ও কারেন্সি */}
                   <div className="border-t border-gray-100 py-1 text-xs">
-                    <div className="px-4 py-2 hover:bg-gray-100 flex items-center justify-between text-gray-700 cursor-pointer">
-                      <span>🌐 English</span>
-                    </div>
-                    <div className="px-4 py-2 hover:bg-gray-100 flex items-center justify-between text-gray-700 cursor-pointer">
-                      <span>💵 USD</span>
+                    <div onClick={() => setLang(lang === "bn" ? "en" : "bn")} className="px-4 py-2 hover:bg-gray-100 flex items-center justify-between text-gray-700 cursor-pointer">
+                      <span>🌐 {lang === "bn" ? "বাংলা" : "English"}</span>
                     </div>
                   </div>
 
-                  {/* সাইন আউট / লগআউট */}
                   <div className="border-t border-gray-100 pt-1">
                     <button 
                       onClick={() => {
@@ -246,7 +249,7 @@ export default function Home() {
                       }}
                       className="w-full text-left px-4 py-2.5 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors flex items-center gap-2"
                     >
-                      <span>🚪</span> Sign out
+                      <span>🚪</span> {t[lang].signOut}
                     </button>
                   </div>
                 </div>
